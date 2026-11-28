@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.5
+
+- **A tray's picture can show whole.** The Picture surface always filled the tray, so a wide picture on a squarish tray lost its edges. A new **Picture fit** choice keeps that (**Fill**), shows the **Whole picture** with bands of the tray colour around it, or **Stretch**es it to the floor.
+- **A custom floor design now says what it is.** A design is a stencil: its light parts are painted in the design colour, so a photo put there comes out tinted and doesn't fill the tray. Its picture field now points you to the Picture surface for a picture in its own colours across the whole floor.
+
 ## 1.5.4
 
 - **Fixed: many dice with the same landing sound no longer play it many times at once.** A roll of twelve damage dice with one landing sound started twelve copies of it together, which made it far too loud and could distort. Dice that land together now share one voice of that sound, at the loudest volume any of them asked for. Different sounds still play side by side, and pets' voices are unchanged. When too many sounds play at once, impact sounds now make room before a landing sound is cut. Thanks to 0utrider.
