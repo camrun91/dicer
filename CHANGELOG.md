@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.4
+
+- **Fixed: many dice with the same landing sound no longer play it many times at once.** A roll of twelve damage dice with one landing sound started twelve copies of it together, which made it far too loud and could distort. Dice that land together now share one voice of that sound, at the loudest volume any of them asked for. Different sounds still play side by side, and pets' voices are unchanged. When too many sounds play at once, impact sounds now make room before a landing sound is cut. Thanks to 0utrider.
+
 ## 1.5.3
 
 - **The GM can lock typed-in dice with Big Bad Module Manager.** A new setting, **Type in my dice results** (per browser, under **Typed-in dice**), is what switches your dice between typing in and rolling; the typed-in dice button now just flips it. With [Big Bad Module Manager](https://github.com/thejoester/bbmm) a GM can lock it for the players (BBMM's lock applies to every player): a hard lock switches their dice when they log in and keeps them that way, and the button shows the lock instead of switching. A soft lock only recommends. Turning it off puts back exactly what it switched, and never undoes dice you set to manual yourself in Foundry's Configure Dice. If you had already switched to typed-in with the button, you stay typed in.
