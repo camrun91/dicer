@@ -1257,11 +1257,18 @@
       "Image": "Picture",
       "ImageOpacity": "Picture opacity (fades into the colour below)",
       "ImageDarkness": "Picture darkness",
+      "ImageFit": "Picture fit",
+      "Fit": {
+        "cover": "Fill (crops the edges)",
+        "contain": "Whole picture",
+        "stretch": "Stretch"
+      },
       "Browse": "Browse",
       "RimColor": "Rim colour",
       "RimWidth": "Rim width",
       "Corners": "Rounded corners",
       "DesignImage": "Design picture",
+      "DesignImageHint": "A design is a stencil: its light parts are painted in the design colour. To show a picture in its own colours across the whole floor, choose the Picture surface instead.",
       "DesignColor": "Design colour",
       "DesignSize": "Design size",
       "DesignOpacity": "Design strength",

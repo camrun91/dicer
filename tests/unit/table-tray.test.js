@@ -165,6 +165,27 @@ describe('tray model', () => {
     delete globalThis.game;
   });
 
+  test("a picture's fit: cover by default, whole or stretched on request, junk falls back to cover", () => {
+    const pic = { surface: 'image', image: 'worlds/w/table.webp' };
+    expect(normalizeTray({}).imageFit).toBe('cover');
+    expect(normalizeTray({ imageFit: 'tile' }).imageFit).toBe('cover');
+    expect(trayStyle(pic)['--dicer-tt-image-size']).toBe('cover');
+    expect(trayStyle({ ...pic, imageFit: 'contain' })['--dicer-tt-image-size']).toBe('contain');
+    expect(trayStyle({ ...pic, imageFit: 'stretch' })['--dicer-tt-image-size']).toBe('100% 100%');
+  });
+
+  test('the editor: picture fit chips under the Picture surface; a custom design explains it is a stencil', () => {
+    globalThis.game = { i18n: { localize: (k) => k } };
+    const look = applyField(applyField(startingLook('mine', {}), 'image', 'worlds/w/table.webp'), 'surface', 'image');
+    const form = trayForm(look, 'mine');
+    expect([...form.querySelectorAll('[data-field="imageFit"]')].map((b) => b.dataset.value)).toEqual(['cover', 'contain', 'stretch']);
+    expect(applyField(look, 'imageFit', 'contain').imageFit).toBe('contain');
+    const design = applyField(startingLook('mine', {}), 'design.src', 'worlds/w/bat.webp');
+    expect(trayForm(design, 'mine').textContent).toContain('DICER.DiceTray.DesignImageHint');
+    expect(trayForm(startingLook('mine', {}), 'mine').textContent).not.toContain('DICER.DiceTray.DesignImageHint');
+    delete globalThis.game;
+  });
+
   test('style: no design paints nothing (an unmasked design layer would cover the floor)', () => {
     const s = trayStyle({ design: { src: '', opacity: 0.7 } });
     expect(s['--dicer-tt-design-opacity']).toBe('0');

@@ -2658,6 +2658,7 @@ body.theme-light :is(.dicer-theme-browser, .dicer-trigger-editor, .dicer-damage-
   --tt-floor-light: radial-gradient(ellipse 80% 75% at 50% 42%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.42));
   --tt-floor-tex: none;
   --tt-floor-size: auto;
+  --tt-floor-repeat: repeat;
   --tt-floor-blend: overlay;
   --tt-rim-light: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.03) 38%, rgba(0, 0, 0, 0.38));
   --tt-rim-deco: none;
@@ -2672,7 +2673,7 @@ body.theme-light :is(.dicer-theme-browser, .dicer-trigger-editor, .dicer-damage-
   background:
     var(--tt-floor-light) padding-box,
     linear-gradient(var(--dicer-tt-veil, transparent), var(--dicer-tt-veil, transparent)) padding-box,
-    var(--tt-floor-tex) center / var(--tt-floor-size) padding-box,
+    var(--tt-floor-tex) center / var(--tt-floor-size) var(--tt-floor-repeat) padding-box,
     linear-gradient(var(--dicer-tt-color), var(--dicer-tt-color)) padding-box,
     var(--tt-rim-light) border-box,
     var(--tt-rim-deco) 0 0 / calc(4 * var(--tt-rim-step)) var(--tt-rim-step) space border-box,
@@ -2744,7 +2745,9 @@ body.theme-light :is(.dicer-theme-browser, .dicer-trigger-editor, .dicer-damage-
 }
 .dicer-tt[data-surface='image'] {
   --tt-floor-tex: var(--dicer-tt-image);
-  --tt-floor-size: cover;
+  /* the picture shown whole leaves bands of the tray colour, not copies of itself */
+  --tt-floor-size: var(--dicer-tt-image-size, cover);
+  --tt-floor-repeat: no-repeat;
   --tt-floor-blend: normal;
   --tt-floor-light: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.3));
 }
@@ -2823,7 +2826,7 @@ body.theme-light :is(.dicer-theme-browser, .dicer-trigger-editor, .dicer-damage-
     radial-gradient(closest-side, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.5)),
     var(--tt-floor-light),
     linear-gradient(var(--dicer-tt-veil, transparent), var(--dicer-tt-veil, transparent)),
-    var(--tt-floor-tex) center / var(--tt-floor-size),
+    var(--tt-floor-tex) center / var(--tt-floor-size) var(--tt-floor-repeat),
     linear-gradient(var(--dicer-tt-color), var(--dicer-tt-color));
   background-blend-mode: normal, normal, normal, normal, var(--tt-floor-blend), normal;
 }
