@@ -479,8 +479,8 @@ function paint() {
   b.setAttribute('aria-label', locked ? `${label} (${game.i18n.localize('DICER.Manual.Locked')})` : label);
 }
 
-/** The button is shown: the GM's manualButton, and no hand rolls required (they take every die). */
-const shown = () => setting('manualButton', false) === true && setting('handRollsRequired', false) !== true;
+/** The button is shown: the GM's manualButton (typed-in dice stay typed in under required hand rolls). */
+const shown = () => setting('manualButton', false) === true;
 
 const controlsOf = (els) =>
   els?.['#chat-controls'] ??

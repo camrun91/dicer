@@ -346,13 +346,13 @@ describe('dockToggle', () => {
     expect(b.querySelector('i')).toBeNull();
   });
 
-  it('removes the button when the GM turns it off or hand rolls are required', () => {
+  it('keeps the button while hand rolls are required, removes it when the GM turns it off', () => {
     const c = controls();
     dockToggle({ '#chat-controls': c });
     expect(c.querySelector('.dicer-manual-toggle')).toBeTruthy();
     store['dicer.handRollsRequired'] = true;
-    expect(dockToggle({ '#chat-controls': c })).toBeNull();
-    expect(c.querySelector('.dicer-manual-toggle')).toBeNull();
+    expect(dockToggle({ '#chat-controls': c })).toBeTruthy();
+    expect(c.querySelector('.dicer-manual-toggle')).toBeTruthy();
     store['dicer.handRollsRequired'] = false;
     store['dicer.manualButton'] = false;
     expect(dockToggle({ '#chat-controls': c })).toBeNull();
