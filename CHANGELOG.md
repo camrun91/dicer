@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.6
+
+- **Fixed: typed-in dice quietly rolled for players without Foundry's "Make Manual Rolls" permission.** Foundry only asks a user to type in a die if they have that permission, which by default only Trusted Players and up have. Everyone else got random results with no entry window, while Dicer's button said "now typing in results". Now a player without the permission who presses the button is told to ask the GM for it, and nothing switches. If the setting is turned on from the settings window or a Big Bad Module Manager lock, the player gets the same warning once. A GM with the typed-in dice button on is told, once a session, which players lack the permission. To fix it, tick **Make Manual Rolls** for Player in **Game Settings → Configure Permissions**.
+- **Fixed: typed-in dice were taken over when rolling by hand is required.** With **Require rolling by hand** on, turning on **Type in my dice results** (by button, setting or BBMM lock) switched the dice to typed-in and then straight back to hand rolling, so they still rolled in 3D. Typed-in dice now stay typed in, the same way dice on Pixels already did, and the typed-in dice button no longer hides while hand rolls are required. Dice set to manual in Foundry's Configure Dice without Dicer's setting are still taken over by required hand rolls.
+
 ## 1.5.5
 
 - **A tray's picture can show whole.** The Picture surface always filled the tray, so a wide picture on a squarish tray lost its edges. A new **Picture fit** choice keeps that (**Fill**), shows the **Whole picture** with bands of the tray colour around it, or **Stretch**es it to the floor.
