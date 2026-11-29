@@ -408,6 +408,21 @@ export function lockedByGm() {
   }
 }
 
+/** Foundry's Make Manual Rolls permission: without it Foundry rolls `manual` dice at random, no form. */
+const canType = (user = game.user) => user?.hasPermission?.('MANUAL_ROLLS') !== false;
+
+let toldPlayer = false;
+let toldGm = false;
+
+/** Tells the GM, once a session, which players cannot type in their dice (no Make Manual Rolls). */
+function tellGm() {
+  if (toldGm || !game.user?.isGM) return;
+  const names = [...(game.users ?? [])].filter((u) => !u.isGM && !canType(u)).map((u) => u.name);
+  if (!names.length) return;
+  toldGm = true;
+  ui.notifications?.warn(game.i18n.format('DICER.Manual.PlayersNoPermission', { names: names.join(', ') }));
+}
+
 /**
  * Brings this browser's dice configuration in line with manualEntry: on, every die typed in (the
  * methods they had stashed); off, the stashed methods back. Off never undoes dice that something
@@ -421,6 +436,10 @@ async function applyManual() {
     const stash = game.settings.get('dicer', 'manualStash') ?? {};
     const stashed = Object.keys(stash).length > 0;
     const want = wanted();
+    if (want && !canType() && !toldPlayer) {
+      toldPlayer = true;
+      ui.notifications?.warn(game.i18n.localize('DICER.Manual.NoPermission'));
+    }
     if (!want && stashed && manualOn(core) && neverSet()) {
       await game.settings.set('dicer', 'manualEntry', true);
       return;
@@ -455,6 +474,10 @@ export async function toggleManual() {
       return;
     }
     const on = !wanted();
+    if (on && !canType()) {
+      ui.notifications?.warn(game.i18n.localize('DICER.Manual.NoPermission'));
+      return;
+    }
     await game.settings.set('dicer', 'manualEntry', on);
     await queue;
     ui.notifications?.info(game.i18n.localize(`DICER.Manual.${on ? 'On' : 'Off'}`));
@@ -549,6 +572,7 @@ export function dockToggle(els, syncHand) {
       } else if (group.parentElement !== controls) controls.prepend(group);
     }
     paint();
+    tellGm();
     return button;
   } catch (err) {
     console.warn('dicer: cannot show the typed-in dice button', err);

@@ -282,6 +282,27 @@ describe('manualEntry', () => {
     expect(lockedByGm()).toBe(false);
   });
 
+  it("a player without Foundry's Make Manual Rolls permission: the button warns and changes nothing", async () => {
+    game.user.hasPermission = (p) => p !== 'MANUAL_ROLLS';
+    const warn = vi.fn();
+    ui.notifications.warn = warn;
+    await toggleManual();
+    expect(warn).toHaveBeenCalledWith('DICER.Manual.NoPermission');
+    expect(store['dicer.manualEntry']).toBe(false);
+    expect(store['core.diceConfiguration']).toEqual({});
+  });
+
+  it('manualEntry set elsewhere without the permission: one warning, the dice still switched', async () => {
+    game.user.hasPermission = (p) => p !== 'MANUAL_ROLLS';
+    const warn = vi.fn();
+    ui.notifications.warn = warn;
+    await game.settings.set('dicer', 'manualEntry', true);
+    await syncManual(sync);
+    await syncManual(sync);
+    expect(warn.mock.calls.filter(([m]) => m === 'DICER.Manual.NoPermission')).toHaveLength(1);
+    expect(manualOn(store['core.diceConfiguration'])).toBe(true);
+  });
+
   it('the button shows the lock', () => {
     document.body.innerHTML = '<div id="chat-controls"><div id="message-modes"></div></div>';
     game.modules.set('bbmm', { active: true });
@@ -344,6 +365,20 @@ describe('dockToggle', () => {
     expect(c.querySelector('#message-modes').nextElementSibling).toBe(b.parentElement);
     expect(b.classList.contains('ui-control')).toBe(true);
     expect(b.querySelector('i')).toBeNull();
+  });
+
+  it('tells the GM, once, which players lack the Make Manual Rolls permission', () => {
+    const c = controls(GM);
+    const warn = vi.fn();
+    ui.notifications.warn = warn;
+    game.i18n.format = (k, d) => `${k} ${JSON.stringify(d)}`;
+    const user = (name, isGM, can) => ({ name, isGM, hasPermission: () => can });
+    game.user = user('GM', true, true);
+    game.users = [game.user, user('Ana', false, false), user('Bo', false, true), user('Cy', false, false)];
+    dockToggle({ '#chat-controls': c });
+    dockToggle({ '#chat-controls': c });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toBe('DICER.Manual.PlayersNoPermission {"names":"Ana, Cy"}');
   });
 
   it('keeps the button while hand rolls are required, removes it when the GM turns it off', () => {

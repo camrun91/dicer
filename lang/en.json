@@ -275,7 +275,7 @@
       },
       "manualEntry": {
         "Name": "Type in my dice results",
-        "Hint": "This browser asks you to type in the results of your real dice instead of rolling them (the typed-in dice button switches the same thing). Dice on electronic dice such as Pixels stay on them. A GM can lock it for players with Big Bad Module Manager."
+        "Hint": "This browser asks you to type in the results of your real dice instead of rolling them (the typed-in dice button switches the same thing). Dice on electronic dice such as Pixels stay on them. A GM can lock it for players with Big Bad Module Manager. Needs Foundry's \"Make Manual Rolls\" permission, which only Trusted Players and up have unless the GM changes it."
       },
       "manualDiceForm": {
         "Name": "Big dice when typing in results",
@@ -1361,6 +1361,8 @@
       "ButtonOff": "Type in my dice results (now rolling)",
       "ButtonOn": "Roll my dice again (now typing in results)",
       "Locked": "Locked by the GM",
+      "NoPermission": "You can't type in dice results yet: your GM needs to give you Foundry's \"Make Manual Rolls\" permission (Game Settings, Configure Permissions). Until then your dice are rolled for you.",
+      "PlayersNoPermission": "Dicer: these players can't type in their dice results until they have Foundry's \"Make Manual Rolls\" permission (Game Settings, Configure Permissions): {names}. Foundry rolls their dice for them instead.",
       "On": "Your dice are now typed in: roll your real dice and enter what they show.",
       "Off": "Your dice are rolled again."
     },
