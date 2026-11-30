@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.7
+
+- **Buttons for features that are off are hidden.** With dice pets or roll stats turned off for the world, the **My pet** and **Stats** buttons no longer show in the theme browser or in Configure Settings. A player on **No tray** no longer sees the **Dice tray** button; the GM keeps it, since it also sets up the table tray. Thanks to Ottyn.
+- **Fixed: a Dice So Nice add-on that loads another module now works.** The SF2e Playtest Dice Wrapper loads the inactive playtest adventure pack when it starts. Dicer started the pack too late for the pack's own start-up code to run, so its dice never appeared. Ticking only the wrapper in Dicer's add-on list now loads them.
+- **A "does more than add dice" pick that finds no dice now says so.** When such a module registers its dice from code that Dicer leaves off, Dicer used to load nothing without a word. It now writes a warning to the browser console.
+
 ## 1.5.6
 
 - **Fixed: typed-in dice quietly rolled for players without Foundry's "Make Manual Rolls" permission.** Foundry only asks a user to type in a die if they have that permission, which by default only Trusted Players and up have. Everyone else got random results with no entry window, while Dicer's button said "now typing in results". Now a player without the permission who presses the button is told to ask the GM for it, and nothing switches. If the setting is turned on from the settings window or a Big Bad Module Manager lock, the player gets the same warning once. A GM with the typed-in dice button on is told, once a session, which players lack the permission. To fix it, tick **Make Manual Rolls** for Player in **Game Settings → Configure Permissions**.
