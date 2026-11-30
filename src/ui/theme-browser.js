@@ -5,6 +5,7 @@
  * editor, its own lazy chunk), export / import files and the GM's publish. The pure logic is in ./theme-form.js; the data actions below
  * (assign, clear, save, import, export, publish) are exported so they can be tested without a DOM.
  */
+import { currentOffFeatures } from './off-features.js';
 import { chosenRef, isNeverChose, mirrorLookSetting, neverChoseRef, readUserLooks } from '../compat/user-looks.js';
 import {
   moduleDiceEntries,
@@ -738,6 +739,7 @@ export class ThemeBrowser extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       locked: this.#locked,
       isGM: globalThis.game?.user?.isGM === true,
+      off: currentOffFeatures(),
       lockedNotice: loc('DICER.Themes.Locked'),
       filter,
       query,

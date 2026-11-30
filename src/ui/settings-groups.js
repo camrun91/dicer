@@ -17,6 +17,8 @@ export const GROUPS = [
   ['Manual', ['manualButton', 'manualEntry', 'manualDiceForm']],
 ];
 
+import { currentOffFeatures, FEATURE_MENUS } from './off-features.js';
+
 const loc = (key) => globalThis.game?.i18n?.localize?.(key) ?? key;
 const heading = (doc, id) => {
   const h = doc.createElement('h3');
@@ -29,9 +31,20 @@ const heading = (doc, id) => {
 /** The setting row (.form-group) of `dicer.<key>` inside `root`, or null (not shown to this user). */
 const rowOf = (root, key) => root.querySelector(`[name="dicer.${key}"]`)?.closest('.form-group') ?? null;
 
+/** Hides the menu rows of the windows a feature that is off would open (off-features.js). */
+function hideOffMenus(root) {
+  if (!root?.querySelector) return;
+  const off = currentOffFeatures();
+  for (const [feature, key] of Object.entries(FEATURE_MENUS)) {
+    const row = root.querySelector(`[data-key="dicer.${key}"]`)?.closest('.form-group');
+    if (row) row.hidden = off[feature];
+  }
+}
+
 /** Puts Dicer's settings in `root` (the settings window) under their headings. Never throws. */
 export function groupSettings(root) {
   try {
+    hideOffMenus(root);
     if (!root?.querySelector || root.querySelector('.dicer-settings-group')) return;
     const all = [...root.querySelectorAll('[name^="dicer."]')].map((el) => el.closest('.form-group')).filter(Boolean);
     if (!all[0]) return;
