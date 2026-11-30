@@ -196,7 +196,10 @@ export async function loadInstalledDice(
         warn(`dicer: the dice of "${pick.title ?? id}" were not loaded (the module now does more than add dice)`);
         continue;
       }
-      await runDice(texts, api, id);
+      if (!(await runDice(texts, api, id))) {
+        warn(`dicer: "${pick.title ?? id}" registers its dice from its other hooks, which Dicer does not run for dice only; no dice were loaded`);
+        continue;
+      }
       done.push(id);
       if (id === LUNAR_DICE) followEmberMoons({ hooks, dice3d: api, calendar });
     } catch (err) {
@@ -747,21 +750,25 @@ export async function loadDsnAddons(
       }
       done.push(id);
     }
+    if (done.length) {
+      shimDsn(dice3d);
+      await readSetRules(done, { route, esmodule });
+      if (done.includes(LUNAR_DICE)) followEmberMoons({ hooks, dice3d, calendar });
+    }
+    // Hooks stays wrapped while the caught listeners run: a listener may load more code (the SF2e
+    // Playtest Dice Wrapper imports an adventure pack at init), whose own start-hook listeners are
+    // caught in turn and run after it, and whose Dice So Nice listeners see Dice So Nice as active.
+    for (const entry of caught) {
+      current = entry.id;
+      try {
+        await entry.fn();
+      } catch (err) {
+        warn(`dicer: the ${entry.hook} hook of the Dice So Nice add-on "${entry.id ?? '?'}" failed`, err);
+      }
+    }
   } finally {
     hooks.on = on;
     hooks.once = once;
-  }
-  if (done.length) {
-    shimDsn(dice3d);
-    await readSetRules(done, { route, esmodule });
-    if (done.includes(LUNAR_DICE)) followEmberMoons({ hooks, dice3d, calendar });
-  }
-  for (const { id, hook, fn } of caught) {
-    try {
-      await fn();
-    } catch (err) {
-      warn(`dicer: the ${hook} hook of the Dice So Nice add-on "${id ?? '?'}" failed`, err);
-    }
   }
   // Fonts an add-on defined in its init hook (CONFIG.fontDefinitions, as Lordu's dice do) came after
   // Foundry loaded the page's fonts: load them now, so their dice draw in them.

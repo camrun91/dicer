@@ -222,3 +222,17 @@ test('once Ember Lunar Dice are loaded the look resolver can ask the moon (regis
   resetLoaded();
   expect(setRules.moonSet).toBeUndefined();
 });
+
+test("a dice-only pick whose Dice So Nice hooks sit inside its other hooks loads no dice, and says so", async () => {
+  // Paizo's adventure packs register their dice from a start hook: the sandbox never reaches them
+  const pack = `Hooks.once('ready', () => {
+  ${DICE_SET}
+});`;
+  const api = { addSystem: vi.fn(), addDicePreset: vi.fn() };
+  const warn = vi.fn();
+  const list = [{ id: 'pack', title: 'Pack', scripts: ['modules/pack/index.js'], diceOnly: true }];
+  expect(await loadInstalledDice(list, { api, fetchText: async () => pack, isActive: () => false, warn })).toEqual([]);
+  expect(api.addSystem).not.toHaveBeenCalled();
+  expect(warn).toHaveBeenCalledTimes(1);
+  expect(String(warn.mock.calls[0][0])).toContain('Pack');
+});
