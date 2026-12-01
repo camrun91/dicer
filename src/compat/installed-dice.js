@@ -5,7 +5,7 @@
  * calls those with game.dice3d. Only modules whose scripts do nothing else are offered (a module that
  * also registers settings, other hooks, wrappers or globals is not run unasked: its other work would
  * happen while it is off; the GM can pick such a module as dice only, and its other hooks are then
- * never called, though its top-level code runs). The GM picks them (ui/installed-dice.js); the world setting `installedDice`
+ * never called, though its top-level code runs, and its start hooks too when its dice are added from one). The GM picks them (ui/installed-dice.js); the world setting `installedDice`
  * holds each pick's id, title and script paths, so every client loads the same scripts.
  */
 import { BufferAttribute, Quaternion } from 'three';
@@ -13,6 +13,8 @@ import { normalizeRule, setRules } from '../effects/rules.js';
 import { addonTextures, loadNormal } from '../render/extras/addon-textures.js';
 
 const DSN_HOOKS = ['diceSoNiceInit', 'diceSoNiceReady'];
+// Foundry's start hooks, in the order they fire: all have fired by the time Dicer loads dice (in its ready hook)
+const STARTED = new Set(['init', 'i18nInit', 'setup', 'ready']);
 const MENTIONS = /diceSoNice(?:Init|Ready)/;
 const REGISTERS = /\.\s*add(?:System|DicePreset|Colorset|Texture|DiceShape)\s*\(/;
 // a hook other than Dice So Nice's
@@ -155,10 +157,13 @@ export async function scanInstalled({ modules, fetchText }) {
 
 /**
  * Runs scripts with a stand-in Hooks and calls their Dice So Nice hooks (init, then ready) with
- * `api`. Returns how many hooks ran; throws what the scripts throw.
+ * `api`. With `start`, a module that adds no Dice So Nice hook at the top of its scripts (an
+ * adventure pack that adds them from a start hook) has its start hooks called first, in Foundry's
+ * order, with an installed Dice So Nice reading as active; its other hooks are still never called.
+ * Returns how many Dice So Nice hooks ran; throws what the scripts throw.
  */
-export async function runDice(texts, api, name = 'module') {
-  const caught = Object.fromEntries(DSN_HOOKS.map((h) => [h, []]));
+export async function runDice(texts, api, name = 'module', { start = false, modules = globalThis.game?.modules } = {}) {
+  const caught = Object.fromEntries([...DSN_HOOKS, ...STARTED].map((h) => [h, []]));
   const keep = (hook, fn) => {
     if (caught[hook] && typeof fn === 'function') caught[hook].push(fn);
     return 0;
@@ -166,8 +171,11 @@ export async function runDice(texts, api, name = 'module') {
   const hooks = { on: keep, once: keep, off() {}, callAll() {}, call: () => true };
   for (const [i, text] of texts.entries())
     new Function('Hooks', 'libWrapper', `${text}\n//# sourceURL=dicer-installed-dice/${name}/${i}.js`)(hooks, undefined);
+  const late = start && !DSN_HOOKS.some((h) => caught[h].length);
+  const asDsn = (fn) => (late ? withDsnActive(modules, fn) : fn());
+  if (late) for (const h of STARTED) for (const fn of caught[h].splice(0)) await asDsn(() => fn());
   const fns = DSN_HOOKS.flatMap((h) => caught[h]);
-  for (const fn of fns) await fn(api);
+  for (const fn of fns) await asDsn(() => fn(api));
   return fns.length;
 }
 
@@ -175,11 +183,20 @@ export async function runDice(texts, api, name = 'module') {
  * Loads the dice of the picked modules (the `installedDice` setting) not loaded on this page yet,
  * and not active (`isActive(id)`). Each is re-read and re-checked (it may have been updated since
  * it was picked). A pick made as dice only (`diceOnly`: an adventure pack with dice, say) may do
- * more than add dice: only its Dice So Nice hooks are called. Returns the ids loaded now.
+ * more than add dice: only its Dice So Nice hooks are called, or, when it adds those from a start
+ * hook, its start hooks first (runDice). Returns the ids loaded now.
  */
 export async function loadInstalledDice(
   list,
-  { api, fetchText: read = fetchText, isActive = activeNow, warn = (...a) => console.warn(...a), hooks = globalThis.Hooks, calendar },
+  {
+    api,
+    fetchText: read = fetchText,
+    isActive = activeNow,
+    warn = (...a) => console.warn(...a),
+    hooks = globalThis.Hooks,
+    calendar,
+    modules = globalThis.game?.modules,
+  },
 ) {
   const done = [];
   for (const pick of Array.isArray(list) ? list : []) {
@@ -196,8 +213,8 @@ export async function loadInstalledDice(
         warn(`dicer: the dice of "${pick.title ?? id}" were not loaded (the module now does more than add dice)`);
         continue;
       }
-      if (!(await runDice(texts, api, id))) {
-        warn(`dicer: "${pick.title ?? id}" registers its dice from its other hooks, which Dicer does not run for dice only; no dice were loaded`);
+      if (!(await runDice(texts, api, id, { start: status === 'other', modules }))) {
+        warn(`dicer: "${pick.title ?? id}" adds no Dice So Nice hooks, even from its start hooks; no dice were loaded`);
         continue;
       }
       done.push(id);
@@ -208,9 +225,6 @@ export async function loadInstalledDice(
   }
   return done;
 }
-
-// Foundry's start hooks: all have fired by the time Dicer loads add-ons (in its ready hook)
-const STARTED = new Set(['init', 'i18nInit', 'setup', 'ready']);
 
 /** Runs a plain (non-module) script the way Foundry loads a module's `scripts`; resolves once it ran. */
 export function addScript(url) {

@@ -223,15 +223,43 @@ test('once Ember Lunar Dice are loaded the look resolver can ask the moon (regis
   expect(setRules.moonSet).toBeUndefined();
 });
 
-test("a dice-only pick whose Dice So Nice hooks sit inside its other hooks loads no dice, and says so", async () => {
-  // Paizo's adventure packs register their dice from a start hook: the sandbox never reaches them
+test("a dice-only pick whose Dice So Nice hooks sit inside its start hooks: those run, in order, and its dice load", async () => {
+  // Paizo's adventure packs register their dice from a start hook (the SF2e playtest pack)
+  const seen = [];
+  globalThis.__dicerSeen = seen;
   const pack = `Hooks.once('ready', () => {
+  globalThis.__dicerSeen.push('ready:' + game.modules.get('dice-so-nice').active);
   ${DICE_SET}
-});`;
+});
+Hooks.once('setup', () => globalThis.__dicerSeen.push('setup'));
+Hooks.once('init', () => globalThis.__dicerSeen.push('init'));
+Hooks.on('renderChatMessage', () => globalThis.__dicerSeen.push('chat'));`;
+  const api = { addSystem: vi.fn(), addDicePreset: vi.fn() };
+  const warn = vi.fn();
+  const modules = new Map([['dice-so-nice', { id: 'dice-so-nice', active: false }]]);
+  const saved = globalThis.game;
+  globalThis.game = { modules };
+  const list = [{ id: 'pack', title: 'Pack', scripts: ['modules/pack/index.js'], diceOnly: true }];
+  try {
+    expect(await loadInstalledDice(list, { api, fetchText: async () => pack, isActive: () => false, warn, modules })).toEqual(['pack']);
+  } finally {
+    delete globalThis.__dicerSeen;
+    globalThis.game = saved;
+  }
+  expect(seen).toEqual(['init', 'setup', 'ready:true']);
+  expect(api.addSystem).toHaveBeenCalledTimes(1);
+  expect(api.addDicePreset).toHaveBeenCalledTimes(1);
+  expect(modules.get('dice-so-nice').active).toBe(false);
+  expect(warn).not.toHaveBeenCalled();
+});
+
+test("a dice-only pick that registers no Dice So Nice hooks even from its start hooks loads no dice, and says so", async () => {
+  const pack = `Hooks.once('ready', () => { Hooks.on('renderChatMessage', () => {}); });
+${DICE_SET.replace('diceSoNiceReady', 'someOtherHook')}`;
   const api = { addSystem: vi.fn(), addDicePreset: vi.fn() };
   const warn = vi.fn();
   const list = [{ id: 'pack', title: 'Pack', scripts: ['modules/pack/index.js'], diceOnly: true }];
-  expect(await loadInstalledDice(list, { api, fetchText: async () => pack, isActive: () => false, warn })).toEqual([]);
+  expect(await loadInstalledDice(list, { api, fetchText: async () => `${pack}\n// diceSoNiceReady`, isActive: () => false, warn })).toEqual([]);
   expect(api.addSystem).not.toHaveBeenCalled();
   expect(warn).toHaveBeenCalledTimes(1);
   expect(String(warn.mock.calls[0][0])).toContain('Pack');
