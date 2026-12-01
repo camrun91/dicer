@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.8
+
+- **Tuck the dice tray away.** The tray has a new tuck button beside its pop-out button. A tucked tray slides out of sight and comes back in only while dice are rolling. A small tab at the bottom of the screen, under the tray, brings it back for good. This replaces the **Show the dice tray** setting (Always / Only while rolling): whatever you had chosen carries over. A popped-out tray has neither button. Thanks to Sherp.
+- **Light and trails per dice set.** In **Design your dice**, the section now called **Glow, light and trail** has a **Lights the table** checkbox and a **Trail** choice. Untick the box to keep one set from casting coloured light on the table. **Trail** can be **Automatic** (the inside and the roll's damage type decide, as before), **None**, or any element. The **Dice light** and **Elemental trails** settings still turn each one off for everything. Thanks to Sherp.
+- **Turn off the chat card icons.** A new setting, **Show icons on chat cards**, hides the small icons Dicer adds to a roll's chat card (thrown by hand, decided by the dice, rolled on physical dice). Some chat themes, such as Doraku UI, put them out of line. Thanks to Sherp.
+- **Theme browser and Design your dice come first** in Dicer's settings. Thanks to Sherp.
+- **Fixed: saving a theme in Design your dice lost its own trail.** A theme that came with its own trail, or with an add-on's material, lost it when edited and saved.
+- **Fixed: adventure packs that add their dice when they start now load.** Some modules, such as Paizo's SF2e playtest pack, add their dice from code that runs as Foundry starts. Ticked as dice-only in Dicer's add-on list, they loaded no dice. Dicer now runs that start-up code, then picks up the dice it adds. This no longer needs the SF2e Playtest Dice Wrapper.
+
 ## 1.5.7
 
 - **Buttons for features that are off are hidden.** With dice pets or roll stats turned off for the world, the **My pet** and **Stats** buttons no longer show in the theme browser or in Configure Settings. A player on **No tray** no longer sees the **Dice tray** button; the GM keeps it, since it also sets up the table tray. Thanks to Ottyn.
