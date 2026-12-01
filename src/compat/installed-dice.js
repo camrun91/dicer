@@ -160,17 +160,40 @@ export async function scanInstalled({ modules, fetchText }) {
  * `api`. With `start`, a module that adds no Dice So Nice hook at the top of its scripts (an
  * adventure pack that adds them from a start hook) has its start hooks called first, in Foundry's
  * order, with an installed Dice So Nice reading as active; its other hooks are still never called.
- * Returns how many Dice So Nice hooks ran; throws what the scripts throw.
+ * A script's dynamic imports (`paths[i]` is its own path, for `./` ones) are waited for before its
+ * hooks are counted: Paizo's packs add their Dice So Nice hooks in an async function, after
+ * importing Dice So Nice's api.js. Returns how many Dice So Nice hooks ran; throws what the
+ * scripts throw.
  */
-export async function runDice(texts, api, name = 'module', { start = false, modules = globalThis.game?.modules } = {}) {
+export async function runDice(
+  texts,
+  api,
+  name = 'module',
+  { start = false, modules = globalThis.game?.modules, paths = [], esmodule = importModule, route = (p) => globalThis.foundry?.utils?.getRoute?.(p) ?? `/${p}` } = {},
+) {
   const caught = Object.fromEntries([...DSN_HOOKS, ...STARTED].map((h) => [h, []]));
   const keep = (hook, fn) => {
     if (caught[hook] && typeof fn === 'function') caught[hook].push(fn);
     return 0;
   };
   const hooks = { on: keep, once: keep, off() {}, callAll() {}, call: () => true };
+  const pending = new Set();
+  const importer = (i) => (spec) => {
+    let url = spec;
+    if (typeof spec === 'string' && /^\.{1,2}\//.test(spec) && typeof paths[i] === 'string')
+      url = route(new URL(spec, `https://x/${paths[i]}`).pathname.slice(1));
+    const p = Promise.resolve().then(() => esmodule(url));
+    const done = () => pending.delete(p);
+    pending.add(p);
+    p.then(done, done);
+    return p;
+  };
   for (const [i, text] of texts.entries())
-    new Function('Hooks', 'libWrapper', `${text}\n//# sourceURL=dicer-installed-dice/${name}/${i}.js`)(hooks, undefined);
+    new Function('Hooks', 'libWrapper', '__dicerImport', `${text.replace(/\bimport\s*\(/g, '__dicerImport(')}\n//# sourceURL=dicer-installed-dice/${name}/${i}.js`)(hooks, undefined, importer(i));
+  for (let n = 0; n < 50 && pending.size; n++) {
+    await Promise.allSettled([...pending]);
+    await new Promise((r) => setTimeout(r, 0));
+  }
   const late = start && !DSN_HOOKS.some((h) => caught[h].length);
   const asDsn = (fn) => (late ? withDsnActive(modules, fn) : fn());
   if (late) for (const h of STARTED) for (const fn of caught[h].splice(0)) await asDsn(() => fn());
@@ -196,6 +219,8 @@ export async function loadInstalledDice(
     hooks = globalThis.Hooks,
     calendar,
     modules = globalThis.game?.modules,
+    esmodule,
+    route,
   },
 ) {
   const done = [];
@@ -213,7 +238,8 @@ export async function loadInstalledDice(
         warn(`dicer: the dice of "${pick.title ?? id}" were not loaded (the module now does more than add dice)`);
         continue;
       }
-      if (!(await runDice(texts, api, id, { start: status === 'other', modules }))) {
+      if (status === 'other') shimDsn(api);
+      if (!(await runDice(texts, api, id, { start: status === 'other', modules, paths: scripts, ...(esmodule && { esmodule }), ...(route && { route }) }))) {
         warn(`dicer: "${pick.title ?? id}" adds no Dice So Nice hooks, even from its start hooks; no dice were loaded`);
         continue;
       }
