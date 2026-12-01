@@ -2930,6 +2930,73 @@ body.theme-light :is(.dicer-theme-browser, .dicer-trigger-editor, .dicer-damage-
 .dicer-tt-popout i {
   margin: 0;
 }
+/* the tuck button, beside the pop-out one: the same round button */
+.dicer-tt-tuck {
+  position: absolute;
+  top: calc(-1 * var(--dicer-tt-rim-width) - 6px);
+  right: calc(-1 * var(--dicer-tt-rim-width) + 22px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(20, 18, 24, 0.85);
+  color: #e8e2d6;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+.dicer-tt:hover .dicer-tt-tuck,
+.dicer-tt-tuck:focus-visible {
+  opacity: 1;
+}
+.dicer-tt-tuck i,
+.dicer-tt-tab i {
+  margin: 0;
+}
+/* a tucked-away tray's pull tab: a small handle on the bottom edge of the screen, under the tray */
+.dicer-tt-tab {
+  position: fixed;
+  z-index: 60;
+  transform: translate(-50%, -100%);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: none;
+  border-radius: 9px 9px 0 0;
+  background: rgba(20, 18, 24, 0.85);
+  color: #e8e2d6;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.2s ease, height 0.15s ease;
+}
+.dicer-tt-tab:hover,
+.dicer-tt-tab:focus-visible {
+  opacity: 1;
+  height: 22px;
+}
+.dicer-tt-tab[hidden] {
+  display: none;
+}
+.dicer-tt-tab.dicer-above {
+  z-index: 8999;
+}
 /* The Dice tray window (src/ui/tray-editor.js): a live preview, then one card per part. */
 .dicer-tt-editor-app .dicer-tt-editor {
   display: flex;

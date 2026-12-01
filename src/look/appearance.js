@@ -223,6 +223,8 @@ export function normalizeAppearance(input) {
       // names an add-on's material hook (api.registerMaterial): a short id; unknown ids draw as plain dice
       ...(typeof i.material === 'string' && i.material && i.material.length <= 64 && { material: i.material }),
       ...trailOf(i.trail),
+      // a look that never lights the table (diceLight pools), stored only when off
+      ...(i.light === false && { light: false }),
     };
   } catch {
     return JSON.parse(JSON.stringify(DEFAULT_APPEARANCE));

@@ -180,6 +180,15 @@ export function registerSettings({
   onManualChange,
 } = {}) {
   const t = (key) => `DICER.Settings.${key}`;
+  // Foundry lists menus in the order they are registered: the theme browser and the
+  // appearance editor first, at the top of Dicer's settings.
+  registerEditorMenu(t, 'themeBrowser', 'fa-solid fa-dice-d20', () =>
+    import('./ui/theme-browser.js').then((m) => m.openThemeBrowser),
+  );
+  // The appearance editor: everyone designs looks and saves them as their own themes; the GM also as world themes.
+  registerEditorMenu(t, 'appearanceEditor', 'fa-solid fa-palette', () =>
+    import('./ui/appearance-editor.js').then((m) => m.openAppearanceEditor),
+  );
   register('enabled', {
     name: t('enabled.Name'),
     hint: t('enabled.Hint'),
@@ -260,16 +269,8 @@ export function registerSettings({
     default: 'table',
     onChange: () => onTrayChange?.(),
   });
-  register('trayShow', {
-    name: t('trayShow.Name'),
-    hint: t('trayShow.Hint'),
-    scope: 'user',
-    config: true,
-    type: String,
-    choices: Object.fromEntries(['always', 'rolls'].map((k) => [k, t(`trayShow.Choices.${k}`)])),
-    default: 'always',
-    onChange: () => onTrayChange?.(),
-  });
+  // 'always' | 'rolls' (tucked away: in only while dice roll); the tray's own tuck button and pull tab set it
+  register('trayShow', { scope: 'user', config: false, type: String, default: 'always', onChange: () => onTrayChange?.() });
   register('petTray', {
     name: t('petTray.Name'),
     hint: t('petTray.Hint'),
@@ -454,6 +455,18 @@ export function registerSettings({
     config: true,
     type: Boolean,
     default: false,
+  });
+  // the hand, physics and physical dice icons in chat card headers; off removes those already drawn
+  register('chatMarks', {
+    name: t('chatMarks.Name'),
+    hint: t('chatMarks.Hint'),
+    scope: 'client',
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: (on) => {
+      if (on === false) for (const m of globalThis.document?.querySelectorAll?.('.dicer-card-mark') ?? []) m.remove();
+    },
   });
   register('hideInitiative', {
     name: t('hideInitiative.Name'),
@@ -714,13 +727,6 @@ export function registerSettings({
   // Dice So Nice add-ons Dicer runs in full while they stay off (compat/installed-dice.js
   // loadDsnAddons): the GM's picked module ids, from the same window; read once, at ready.
   register('dsnAddons', { scope: 'world', config: false, type: Array, default: [] });
-  registerEditorMenu(t, 'themeBrowser', 'fa-solid fa-dice-d20', () =>
-    import('./ui/theme-browser.js').then((m) => m.openThemeBrowser),
-  );
-  // The appearance editor: everyone designs looks and saves them as their own themes; the GM also as world themes.
-  registerEditorMenu(t, 'appearanceEditor', 'fa-solid fa-palette', () =>
-    import('./ui/appearance-editor.js').then((m) => m.openAppearanceEditor),
-  );
   // Opens for everyone: the GM edits, a player gets a read-only preview of their own area (P5-D3).
   registerEditorMenu(t, 'rollAreaEditor', 'fa-solid fa-vector-square', () =>
     import('./ui/area-editor.js').then((m) => m.openAreaEditor),

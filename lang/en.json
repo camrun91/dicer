@@ -58,14 +58,6 @@
           "none": "No tray"
         }
       },
-      "trayShow": {
-        "Name": "Show the dice tray",
-        "Hint": "Always on the table, or only while dice are rolling (it slides in and out).",
-        "Choices": {
-          "always": "Always",
-          "rolls": "Only while rolling"
-        }
-      },
       "petTray": {
         "Name": "Pets and the dice tray",
         "Hint": "Where your dice pets go when there is a dice tray. On the rim, they sit on its top edge, out of the dice’s way: they still react to every roll, and a die hitting the wall beside them makes them wobble.",
@@ -284,6 +276,10 @@
       "immediatelyDisplayChatMessages": {
         "Name": "Show chat messages immediately",
         "Hint": "Roll messages appear in the chat at once instead of waiting for the dice to land. The dice still animate."
+      },
+      "chatMarks": {
+        "Name": "Show icons on chat cards",
+        "Hint": "The small icons Dicer adds to a roll's chat card header (thrown by hand, decided by the dice, rolled on physical dice). Turn off if they crowd your chat theme. Turning them back on shows them on new and re-drawn cards."
       },
       "qualityCap": {
         "Name": "Maximum graphics quality",
@@ -833,7 +829,7 @@
         "inside": "Inside",
         "numbers": "Numbers",
         "edges": "Edges",
-        "glow": "Number glow",
+        "glow": "Glow, light and trail",
         "perType": "Per die type",
         "extras": "Sound and celebrations",
         "damage": "Damage dice"
@@ -1093,7 +1089,32 @@
         "Color": "Colour",
         "Intensity": "Intensity",
         "Off": "Off",
-        "Hint": "A soft halo of light around the numbers (Glow ink makes the ink itself shine)."
+        "Hint": "A soft halo of light around the numbers (Glow ink makes the ink itself shine).",
+        "Light": "Lights the table",
+        "LightHint": "Clear and glowing dice cast coloured light on the table while the Dice light setting is on. Untick to keep this set's dice from lighting it.",
+        "NoLight": "no table light"
+      },
+      "Trail": {
+        "Label": "Trail",
+        "Hint": "The trail these dice leave as they fly, while the Elemental trails setting is on. Automatic follows the inside and the roll's damage type; None never trails.",
+        "auto": "Automatic",
+        "none": "None",
+        "fire": "Fire",
+        "lava": "Lava",
+        "frost": "Frost",
+        "storm": "Storm",
+        "acid": "Acid",
+        "void": "Void",
+        "vitality": "Vitality",
+        "poison": "Poison",
+        "sonic": "Sonic",
+        "force": "Force",
+        "mental": "Mental",
+        "spirit": "Spirit",
+        "bleed": "Bleed",
+        "slashing": "Slashing",
+        "piercing": "Piercing",
+        "bludgeoning": "Bludgeoning"
       },
       "PerType": {
         "Hint": "Give a die type its own look. Every other die type uses the default look above.",
@@ -1285,6 +1306,8 @@
       "PresetDelete": "Remove this saved tray",
       "PresetDefault": "Tray",
       "PopOut": "Show on another screen",
+      "Tuck": "Tuck the tray away: it slides in only while dice roll",
+      "Untuck": "Bring the dice tray back",
       "WindowTitle": "Dice tray",
       "WindowBlocked": "The dice tray window could not open: allow pop-ups for Foundry and try again."
     },

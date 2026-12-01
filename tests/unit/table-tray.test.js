@@ -297,6 +297,41 @@ describe('the tray on screen', () => {
     delete globalThis.Hooks;
   });
 
+  test('the tuck button tucks the tray away; the tab under it at the screen bottom brings it back', () => {
+    const t = make();
+    t.refresh();
+    const el = t.element;
+    const tab = document.querySelector('.dicer-tt-tab');
+    expect(tab.hidden).toBe(true);
+    const tuck = el.querySelector('.dicer-tt-tuck');
+    tuck.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+    tuck.click();
+    expect(el.classList.contains('is-dragging')).toBe(false);
+    expect(set).toHaveBeenCalledWith('trayShow', 'rolls');
+    t.refresh();
+    expect(el.classList.contains('is-hidden')).toBe(true);
+    expect(tab.hidden).toBe(false);
+    expect(tab.style.left).toBe('350px');
+    expect(tab.style.top).toBe(`${STAGE.top + STAGE.height}px`);
+    t.rolling();
+    expect(tab.hidden).toBe(true);
+    t.preview(true);
+    t.preview(false);
+    expect(tab.hidden).toBe(false);
+    tab.click();
+    expect(set).toHaveBeenLastCalledWith('trayShow', 'always');
+    t.refresh();
+    expect(el.classList.contains('is-hidden')).toBe(false);
+    expect(tab.hidden).toBe(true);
+    settings.trayMode = 'none';
+    t.refresh();
+    expect(document.querySelector('.dicer-tt-tab')).toBeNull();
+    settings.trayMode = 'table';
+    t.refresh();
+    t.dispose();
+    expect(document.querySelector('.dicer-tt-tab')).toBeNull();
+  });
+
   test('dragging the rim moves it, the grip resizes it; the place is saved on release', () => {
     const t = make();
     t.refresh();

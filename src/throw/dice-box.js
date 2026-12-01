@@ -80,9 +80,11 @@ const importModel = (url, options) =>
  * The colour a die's light pool takes on the table (scene.js shadowFor), or null: a clear body
  * (resin, jelly) passes light in its own colour (a resin's inside, when it has one, in the inside's
  * main colour), as bright as white at that hue. A glowing die (any body) lights it in its glow
- * colour instead, by its glow strength. Other opaque bodies cast only their shadow.
+ * colour instead, by its glow strength. Other opaque bodies cast only their shadow, and so does a
+ * look with its light switched off.
  */
 export function poolColor(a) {
+  if (a?.light === false) return null;
   // a glowing die lights the table in its glow colour (strength 0.3 up; full at 1)
   const g = a?.glow?.intensity;
   if (Number.isFinite(g) && g >= 0.3) {

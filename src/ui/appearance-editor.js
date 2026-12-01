@@ -67,6 +67,7 @@ import {
   EDGE_STEPS,
   STRIP_STYLES,
   FONT_SUGGESTIONS,
+  TRAIL_CHOICES,
   formFromAppearance,
   appearanceFromForm,
   visibleSections,
@@ -355,6 +356,7 @@ export class AppearanceEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       critIcons: active(ICON_CHOICES, form.numbers.critIcon, 'DICER.Appearance.Icon.'),
       fumbleIcons: active(ICON_CHOICES, form.numbers.fumbleIcon, 'DICER.Appearance.Icon.'),
       strips: active(STRIP_STYLES, form.edges.strip, 'DICER.Appearance.Strip.'),
+      trails: active(TRAIL_CHOICES, form.fx?.trail ?? 'auto', 'DICER.Appearance.Trail.'),
       fontKinds: active(FONT_KINDS, form.numbers.fontKind, 'DICER.Appearance.FontKind.'),
       outlineMessage,
       fontSuggestions: FONT_SUGGESTIONS,
@@ -394,7 +396,11 @@ export class AppearanceEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         inside: show.inside ? loc(`DICER.Appearance.InsideType.${form.interior.type}`) + (show.extraDetails ? ` + ${loc(`DICER.Appearance.Extra.${form.interior.extra}`)}` : '') : '—',
         numbers: `${loc(`DICER.Appearance.Fill.${look.numbers.fill}`)} · ${fontLabel}`,
         edges: loc(`DICER.Appearance.Edge.${EDGE_NAMES[Math.max(0, edgeIndex)]}`) + (stripActive(look) ? ` · ${loc(`DICER.Appearance.Strip.${look.edges.strip.style}`)}` : ''),
-        glow: look.glow.intensity > 0 ? pct(look.glow.intensity) : loc('DICER.Appearance.Glow.Off'),
+        glow: [
+          look.glow.intensity > 0 ? pct(look.glow.intensity) : loc('DICER.Appearance.Glow.Off'),
+          ...(look.light === false ? [loc('DICER.Appearance.Glow.NoLight')] : []),
+          ...(look.trail ? [loc(`DICER.Appearance.Trail.${look.trail.element}`)] : []),
+        ].join(' · '),
         perType: overrideCount ? String(overrideCount) : '',
         extras: '',
         damage: (() => {

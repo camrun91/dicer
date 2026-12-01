@@ -561,7 +561,10 @@ describe('build', () => {
     // (52,150 -> 52,332, on top of PR #19 and PR #20), 2026-11-28.
     // PR #21 (one voice for the same landing sound: the window check in the sound engine's result() and
     // admit()'s impacts-first choice): owner approved +327 B (52,332 -> 52,659), 2026-11-28.
-    expect(growth).toBeLessThanOrEqual(52_659);
+    // Sherp's December batch (the chatMarks setting and its check, a look's light switch in
+    // normalisation and the light pools, the menus reordered, trayShow out of the settings window):
+    // owner approved +309 B (52,659 -> 52,968), 2026-12-01.
+    expect(growth).toBeLessThanOrEqual(52_968);
   });
   it('ships no sourcemaps in dist/ (they are made only for scripts/bundle-report.mjs)', () => {
     const maps = readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.map'));
