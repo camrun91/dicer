@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.9
+
+- **Fixed: the SF2e playtest pack's dice now load.** The pack adds its dice only after loading a few more files, and Dicer looked for them too early, so ticking the pack as dice-only in Dicer's add-on list still loaded no dice. Dicer now waits for those files first. The pack's hologram effect works too. The animated glow on its dice does not show under Dicer yet. Thanks to silentbrad.
+
 ## 1.5.8
 
 - **Tuck the dice tray away.** The tray has a new tuck button beside its pop-out button. A tucked tray slides out of sight and comes back in only while dice are rolling. A small tab at the bottom of the screen, under the tray, brings it back for good. This replaces the **Show the dice tray** setting (Always / Only while rolling): whatever you had chosen carries over. A popped-out tray has neither button. Thanks to Sherp.
