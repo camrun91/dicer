@@ -161,13 +161,18 @@ describe('v2 rendered sounds: v1`s synthesized sounds as files', () => {
       new THREE.MeshPhysicalMaterial(),
     );
     parent.add(mesh);
-    mesh.material.userData.appearance = {
-      material: look.material,
-      materialSettings: look.materialSettings,
-      diceColor: look.diceColor,
-      labelColor: look.labelColor,
+    mesh.die = {
+      type: 'd20',
+      result: 20,
+      role: 'basic',
+      appearance: {
+        material: look.material,
+        materialSettings: look.materialSettings,
+        background: look.diceColor,
+        foreground: look.labelColor,
+      },
+      isolateMaterial: () => mesh.material,
     };
-    mesh.die = { type: 'd20', result: 20, role: 'basic', isolateMaterial: () => mesh.material };
     const voices = { effect: vi.fn() };
     const reactions = createReactions({
       index: themeIndex(),

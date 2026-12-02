@@ -296,8 +296,8 @@ export function createBodyMaterial(DiceMaterial, type) {
     applySettings(type, mat, appearance?.materialSettings ?? {});
     applyDetailSettings(mat, appearance?.materialSettings ?? {}, appearance, type);
   });
-  material.registerBeforeShaderCompileCallback((shader, mat) => {
-    patchBodyShader(shader, bodyGlsl(type, mat.userData.appearance?.materialSettings?.finish));
+  material.registerBeforeShaderCompileCallback((shader, _mat, _diceType, appearance) => {
+    patchBodyShader(shader, bodyGlsl(type, appearance?.materialSettings?.finish));
   });
   return material;
 }

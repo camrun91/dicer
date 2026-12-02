@@ -42,10 +42,14 @@ export function materialSettingsOf(a) {
   return s;
 }
 
+const V1_OUTLINE = 0.8;
+const outlineWidthOf = (w) => Math.round((w / V1_OUTLINE) * 10) / 10;
+
 export function dsnLook(a) {
   const readable = readableNumbers(a);
   const hollow = a.numbers.fill === 'outline';
   const lined = !!a.numbers.outline && a.numbers.outlineWidth > 0;
+  const width = !hollow && lined ? outlineWidthOf(a.numbers.outlineWidth) : 1;
   return {
     colorset: 'custom',
     system: isRounded(a) ? 'rounded' : 'standard',
@@ -61,6 +65,7 @@ export function dsnLook(a) {
         : a.body.type === 'resin'
           ? a.body.color2
           : 'none',
+    ...(width === 1 ? {} : { outlineWidth: width }),
     material: bodyMaterialId(a.body.type),
     ...(a.numbers.depth > 0 ? {} : { labelRelief: false }),
     materialSettings: {

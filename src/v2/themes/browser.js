@@ -8,7 +8,12 @@ const CARD_SIZE = 96;
 const DETAIL_SIZE = 220;
 const DIE_SIZE = 56;
 
-const RELIEF = ['textureRelief', 'labelRelief'];
+const UNSET = Object.freeze({
+  textureRelief: true,
+  labelRelief: true,
+  outlineWidth: 1,
+  labelInk: 'auto',
+});
 
 const equal = (a, b) =>
   typeof a === 'string' && typeof b === 'string' ? a.toLowerCase() === b.toLowerCase() : a === b;
@@ -25,9 +30,9 @@ function sameLook(theme, mine) {
   for (const [key, value] of Object.entries(theme)) {
     if (key === 'materialSettings') {
       if (!sameSettings(theme.material, value, mine.materialSettings)) return false;
-    } else if (!RELIEF.includes(key) && !equal(value, mine[key])) return false;
+    } else if (!(key in UNSET) && !equal(value, mine[key])) return false;
   }
-  return RELIEF.every((k) => (theme[k] ?? true) === (mine[k] ?? true));
+  return Object.entries(UNSET).every(([k, unset]) => equal(theme[k] ?? unset, mine[k] ?? unset));
 }
 
 const same = (theme, mine) =>

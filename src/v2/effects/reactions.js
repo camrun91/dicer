@@ -37,13 +37,13 @@ export function themeIndex(themes = BUILTIN_THEMES) {
 }
 
 export function themeOf(dice, type, index) {
-  const a = dice?.material?.userData?.appearance;
+  const a = dice?.die?.appearance;
   if (!a?.material) return null;
   const key = lookKey({
     material: a.material,
     materialSettings: a.materialSettings,
-    dice: a.background ?? a.diceColor,
-    label: a.foreground ?? a.labelColor,
+    dice: a.background,
+    label: a.foreground,
   });
   const entries = index.get(key);
   if (!entries) return null;

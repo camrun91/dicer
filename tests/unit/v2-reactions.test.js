@@ -36,24 +36,23 @@ function dieOf(box, look, { asRoll = false, filled = false } = {}) {
     ? { ...settingDefaults(look.material), ...look.materialSettings }
     : look.materialSettings;
   const settings = Object.fromEntries(Object.entries(own).reverse());
-  mesh.material.userData.appearance = asRoll
-    ? {
-        material: look.material,
-        materialSettings: settings,
-        background: look.diceColor.toUpperCase(),
-        foreground: look.labelColor,
-      }
-    : {
-        material: look.material,
-        materialSettings: settings,
-        diceColor: look.diceColor,
-        labelColor: look.labelColor,
-      };
+  const appearance = {
+    material: look.material,
+    materialSettings: settings,
+    background: asRoll ? look.diceColor.toUpperCase() : look.diceColor,
+    foreground: look.labelColor,
+  };
   mesh.material.userData.uniforms = {
     uFxTint: { value: new THREE.Vector4() },
     uFxFlare: { value: new THREE.Vector3() },
   };
-  mesh.die = { type: 'd20', result: 20, role: 'basic', isolateMaterial: () => mesh.material };
+  mesh.die = {
+    type: 'd20',
+    result: 20,
+    role: 'basic',
+    appearance,
+    isolateMaterial: () => mesh.material,
+  };
   return mesh;
 }
 
@@ -102,7 +101,8 @@ describe('v2 theme celebrations from the dice events (DsN 5.5)', () => {
         index,
       ),
     ).toBeNull();
-    expect(themeOf({ material: { userData: {} } }, 'd20', index)).toBeNull();
+    expect(themeOf({ die: {} }, 'd20', index)).toBeNull();
+    expect(themeOf({ die: { appearance: { colorset: 'x', system: 'standard' } } }, 'd20', index)).toBeNull();
     expect(
       lookKey({ material: 'm', materialSettings: { b: 1, a: 2 }, dice: '#AA0000', label: '#fff' }),
     ).toBe(

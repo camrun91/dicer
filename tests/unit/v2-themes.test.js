@@ -254,6 +254,16 @@ describe('v2 theme browser', () => {
     const relief = JSON.parse(JSON.stringify(saved));
     relief.global.labelRelief = false;
     expect(themeInUse(relief)).toBeNull();
+    const inked = JSON.parse(JSON.stringify(saved));
+    inked.d20.labelInk = 'metal';
+    expect(themeInUse(inked)).toBeNull();
+    const unset = JSON.parse(JSON.stringify(saved));
+    unset.d20.labelInk = 'auto';
+    unset.global.outlineWidth = 1;
+    expect(themeInUse(unset)).toBe('celestial');
+    const wide = JSON.parse(JSON.stringify(saved));
+    wide.global.outlineWidth = 2;
+    expect(themeInUse(wide)).toBeNull();
     const extra = JSON.parse(JSON.stringify(saved));
     extra.d6 = extra.global;
     expect(themeInUse(extra)).toBeNull();

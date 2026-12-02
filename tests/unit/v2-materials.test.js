@@ -14,6 +14,7 @@ import {
   registerBodies,
 } from '../../src/v2/materials/bodies.js';
 import { DETAIL_DEFAULTS } from '../../src/v2/materials/details.js';
+import { createResinMaterial } from '../../src/v2/materials/resin.js';
 
 const physical = () => ({
   uniforms: {},
@@ -153,6 +154,26 @@ describe('v2 body materials (DsN 5.1)', () => {
     gem._shader[0](two, mat);
     expect(one.fragmentShader).toBe(two.fragmentShader);
     expect(one.fragmentShader).toContain('#define DICER_GEM');
+  });
+
+  it('reads the look from the fourth argument of the shader callback', () => {
+    const metal = createBodyMaterial(DiceMaterial, 'metal');
+    const mat = dsnMaterial(metal, { materialSettings: {} });
+    const polished = physical();
+    const worn = physical();
+    metal._shader[0](polished, mat, 'd20', { materialSettings: { finish: 'polished' } });
+    metal._shader[0](worn, mat, 'd20', { materialSettings: { finish: 'worn' } });
+    expect(worn.fragmentShader).not.toBe(polished.fragmentShader);
+    const none = physical();
+    metal._shader[0](none, mat, 'd20');
+    expect(none.fragmentShader).toBe(polished.fragmentShader);
+    const resin = createResinMaterial(DiceMaterial, 'resin');
+    const rmat = dsnMaterial(resin, { materialSettings: {} });
+    const clear = physical();
+    const swirl = physical();
+    resin._shader[0](clear, rmat, 'd20', { materialSettings: { inside: 'none' } });
+    resin._shader[0](swirl, rmat, 'd20', { materialSettings: { inside: 'swirl' } });
+    expect(swirl.fragmentShader).not.toBe(clear.fragmentShader);
   });
 
   it('maps DsN metres to v1 die units by the size of the die drawn (DsN sizes dice to the screen)', () => {

@@ -290,6 +290,20 @@ describe('v2 themes carry their numbers, edges and fonts to DsN', () => {
     expect(dsnLook(theme('gold-polished').appearance).outlineColor).toBe('none');
   });
 
+  it('gives an outlined theme DsN`s outline width, with v1`s 0.8 as DsN`s 1', () => {
+    const a = theme('gold-polished').appearance;
+    const lined = (w) =>
+      dsnLook({ ...a, numbers: { ...a.numbers, outline: '#101010', outlineWidth: w } });
+    expect(lined(0.8).outlineColor).toBe('#101010');
+    expect('outlineWidth' in lined(0.8)).toBe(false);
+    expect(lined(0.4).outlineWidth).toBe(0.5);
+    expect(lined(1).outlineWidth).toBe(1.3);
+    expect(lined(0.9).outlineWidth).toBe(1.1);
+    expect('outlineWidth' in lined(0)).toBe(false);
+    expect(lined(0).outlineColor).toBe('none');
+    expect('outlineWidth' in dsnLook(a)).toBe(false);
+  });
+
   it('draws flat numbers with DsN`s relief switch off, and keeps the relief otherwise', () => {
     const a = theme('gold-polished').appearance;
     expect('labelRelief' in dsnLook(a)).toBe(false);
