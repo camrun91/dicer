@@ -75,7 +75,7 @@ describe('v2 theme celebrations from the dice events (DsN 5.5)', () => {
     const resin = settingDefaults('dicer.body-resin');
     expect(resin).toMatchObject({
       inside: expect.any(String),
-      inkGlow: expect.any(Number),
+      hollow: false,
       strip: 'body',
     });
     expect(Object.hasOwn(resin, 'irisColor')).toBe(true);
@@ -102,7 +102,9 @@ describe('v2 theme celebrations from the dice events (DsN 5.5)', () => {
       ),
     ).toBeNull();
     expect(themeOf({ die: {} }, 'd20', index)).toBeNull();
-    expect(themeOf({ die: { appearance: { colorset: 'x', system: 'standard' } } }, 'd20', index)).toBeNull();
+    expect(
+      themeOf({ die: { appearance: { colorset: 'x', system: 'standard' } } }, 'd20', index),
+    ).toBeNull();
     expect(
       lookKey({ material: 'm', materialSettings: { b: 1, a: 2 }, dice: '#AA0000', label: '#fff' }),
     ).toBe(

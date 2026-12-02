@@ -2,6 +2,7 @@ import { stripActive } from '../../look/appearance.js';
 import { readableNumbers } from '../../look/contrast.js';
 import { BODIES, bodyMaterialId, presetsOf } from '../materials/bodies.js';
 import { detailSettingsOf } from '../materials/details.js';
+import { labelInkOf } from '../materials/inks.js';
 import { fontFamilyOf } from './fonts.js';
 import { iconPackOf, iconSystemId, isRounded } from './icons.js';
 
@@ -50,6 +51,7 @@ export function dsnLook(a) {
   const hollow = a.numbers.fill === 'outline';
   const lined = !!a.numbers.outline && a.numbers.outlineWidth > 0;
   const width = !hollow && lined ? outlineWidthOf(a.numbers.outlineWidth) : 1;
+  const ink = labelInkOf(a.numbers.fill);
   return {
     colorset: 'custom',
     system: isRounded(a) ? 'rounded' : 'standard',
@@ -66,6 +68,7 @@ export function dsnLook(a) {
           ? a.body.color2
           : 'none',
     ...(width === 1 ? {} : { outlineWidth: width }),
+    ...(ink ? { labelInk: ink } : {}),
     material: bodyMaterialId(a.body.type),
     ...(a.numbers.depth > 0 ? {} : { labelRelief: false }),
     materialSettings: {

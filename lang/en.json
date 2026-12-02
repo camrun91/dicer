@@ -1563,7 +1563,12 @@
         "Style": "Style",
         "Width": "Width",
         "Suspended": "Suspended in the resin",
-        "StripHint": "A band along every edge of the die."
+        "StripHint": "A band along every edge of the die.",
+        "Hollow": "Hollow numbers",
+        "HollowHint": "Only the outline of each number is drawn, and the die shows through. The ink of the numbers is in Dice So Nice's Ink list."
+      },
+      "Ink": {
+        "enamel": "Enamel"
       },
       "Themes": {
         "Menu": "Dicer themes",

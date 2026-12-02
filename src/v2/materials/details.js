@@ -1,16 +1,7 @@
 import { Color, Vector2, Vector3, Vector4 } from 'three';
 
 export const MAX_FACES = 20;
-export const GLOW_INK = 1.6;
-export const INKS = Object.freeze({
-  paint: [0, 0.6, 0, 0],
-  gold: [1, 0.3, 0, 0],
-  silver: [1, 0.25, 0, 0],
-  enamel: [0, 0.15, 1, 0],
-  outline: [0, 0.6, 0, 0],
-  holo: [1, 0.2, 0, 1],
-  glow: [0, 0.6, 0, 0],
-});
+export const LABEL_ROUGHNESS = 0.6;
 export const STRIPS = Object.freeze({
   body: [0, 0.45, 0],
   paint: [0, 0.45, 0],
@@ -18,8 +9,7 @@ export const STRIPS = Object.freeze({
   glow: [0, 0.45, 1],
 });
 export const DETAIL_DEFAULTS = Object.freeze({
-  ink: 'paint',
-  inkGlow: 100,
+  hollow: false,
   glowColor: '#ffffff',
   glowIntensity: 0,
   strip: 'body',
@@ -97,8 +87,6 @@ export function setFaceUniforms(uniforms, geometry) {
 }
 
 export const DETAIL_PARS = /* glsl */ `
-uniform vec4 uDcInk;
-uniform float uDcInkGlow;
 uniform vec3 uDcHalo;
 uniform vec4 uDcHollow;
 uniform vec4 uDcStrip;
@@ -154,29 +142,22 @@ export const DETAIL_COLOR = /* glsl */ `
 `;
 
 export const DETAIL_ROUGHNESS = /* glsl */ `
-	roughnessFactor = mix( roughnessFactor, uDcInk.y, dcMask );
+	roughnessFactor = mix( roughnessFactor, ${LABEL_ROUGHNESS.toFixed(2)}, dcMask );
 	roughnessFactor = mix( roughnessFactor, uDcStripPBR.y, dcEdge );
 `;
 
 export const DETAIL_METALNESS = /* glsl */ `
-	metalnessFactor = mix( metalnessFactor, uDcInk.x, dcMask );
+	metalnessFactor *= 1.0 - dcMask;
 	metalnessFactor = mix( metalnessFactor, uDcStripPBR.x, dcEdge );
 `;
 
 export const DETAIL_EMISSIVE = /* glsl */ `
-	{
-		float dcHue = 1.6 * dot( normal, normalize( vViewPosition ) ) + 0.35 * ( vLocalPos.x + vLocalPos.y + vLocalPos.z );
-		vec3 dcHolo = 0.55 + 0.45 * cos( 6.2832 * ( dcHue + vec3( 0.0, 0.33, 0.67 ) ) );
-		diffuseColor.rgb = mix( diffuseColor.rgb, dcHolo * mix( vec3( 1.0 ), dcTexel.rgb, 0.35 ), dcMask * uDcInk.w );
-	}
-	totalEmissiveRadiance += ( dcTexel.rgb * uDcInkGlow + uDcHalo ) * dcMask + uDcStrip.rgb * dcEdge * uDcStripPBR.z;
+	totalEmissiveRadiance += uDcHalo * dcMask + uDcStrip.rgb * dcEdge * uDcStripPBR.z;
 `;
 
 export const DETAIL_COAT = /* glsl */ `
 #ifdef USE_CLEARCOAT
 	material.clearcoat *= mix( uDcLift.z, 1.0, max( dcMask, dcEdge ) );
-	material.clearcoat = max( material.clearcoat, uDcInk.z * dcMask );
-	material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.0525, uDcInk.z * dcMask );
 #endif
 `;
 
@@ -191,18 +172,14 @@ const colour = (v, d) => {
 
 export function detailUniforms(settings = {}, labelColor = null, lift = NO_LIFT) {
   const s = { ...DETAIL_DEFAULTS, ...settings };
-  const ink = Object.hasOwn(INKS, s.ink) ? s.ink : 'paint';
   const strip = Object.hasOwn(STRIPS, s.strip) ? s.strip : 'body';
-  const [metal, rough, gloss, holo] = INKS[ink];
   const halo = colour(s.glowColor, '#ffffff').multiplyScalar(pct(s.glowIntensity, 0));
   const edge = colour(s.stripColor, '#ffffff');
   const hollow = colour(labelColor, '#000000');
   const on = strip !== 'body';
   return {
-    uDcInk: new Vector4(metal, rough, gloss, holo),
-    uDcInkGlow: ink === 'glow' ? GLOW_INK * pct(s.inkGlow, 100) : 0,
     uDcHalo: new Vector3(halo.r, halo.g, halo.b),
-    uDcHollow: new Vector4(hollow.r, hollow.g, hollow.b, ink === 'outline' && labelColor ? 1 : 0),
+    uDcHollow: new Vector4(hollow.r, hollow.g, hollow.b, s.hollow === true && labelColor ? 1 : 0),
     uDcStrip: new Vector4(edge.r, edge.g, edge.b, on ? pct(s.stripStrength, 100) : 0),
     uDcStripPBR: new Vector3(...STRIPS[strip]),
     uDcStripWidth: on ? STRIP_WIDTH_MAX * pct(s.stripWidth, 10) : 0,
@@ -220,7 +197,6 @@ export function applyDetailSettings(mat, settings, appearance = null, type = nul
   u.uDcFaces ??= { value: Array.from({ length: MAX_FACES }, () => new Vector3(0, 1, 0)) };
   u.uDcFaceCount ??= { value: 0 };
   u.uDcFaceGeo ??= { value: new Vector2(0, 1) };
-  if (u.uDcInk.value.z > 0 && 'clearcoat' in mat && !(mat.clearcoat > 0)) mat.clearcoat = 0.001;
 }
 
 export function addDetailUniforms(material) {
@@ -235,21 +211,8 @@ export function addDetailSettings(material, L, V) {
   const d = DETAIL_DEFAULTS;
   const styled = { strip: Object.keys(STRIPS).filter((k) => k !== 'body') };
   material.addSettingSeparator({ name: L('Section.numbers') });
-  material.addSettingSelect({
-    id: 'ink',
-    name: L('Numbers.Fill'),
-    defaultValue: d.ink,
-    options: options(Object.keys(INKS), 'Fill'),
-  });
-  material.addSettingRange({
-    id: 'inkGlow',
-    name: L('Numbers.InkGlow'),
-    defaultValue: d.inkGlow,
-    min: 0,
-    max: 300,
-    step: 10,
-    showIf: { ink: 'glow' },
-  });
+  material.addSettingHTML({ name: hint(V('HollowHint')) });
+  material.addSettingBoolean({ id: 'hollow', name: V('Hollow'), defaultValue: d.hollow });
   material.addSettingSeparator({ name: L('Section.glow') });
   material.addSettingHTML({ name: hint(L('Glow.Hint')) });
   material.addSettingColor({ id: 'glowColor', name: L('Glow.Color'), defaultValue: d.glowColor });
@@ -298,11 +261,10 @@ export function addDetailSettings(material, L, V) {
 
 export function detailSettingsOf(a, readable, stripOn) {
   const out = {
-    ink: Object.hasOwn(INKS, a.numbers.fill) ? a.numbers.fill : 'paint',
     glowColor: a.glow.color,
     glowIntensity: Math.round(100 * readable.glow),
   };
-  if (out.ink === 'glow') out.inkGlow = Math.round(100 * (a.numbers.inkGlow ?? 1));
+  if (a.numbers.fill === 'outline') out.hollow = true;
   if (stripOn) {
     const s = a.edges.strip;
     out.strip = s.style;

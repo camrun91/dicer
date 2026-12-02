@@ -19,7 +19,11 @@ describe('v2 themes as DsN looks (DsN 5.9)', () => {
   it('sets every field of a DsN appearance part, so a theme never mixes with the player`s look', () => {
     for (const t of BUILTIN_THEMES)
       for (const part of Object.values(dsnAppearance(t))) {
-        expect(Object.keys(part).sort()).toEqual([
+        expect(
+          Object.keys(part)
+            .filter((k) => k !== 'labelInk')
+            .sort(),
+        ).toEqual([
           'colorset',
           'diceColor',
           'edgeColor',
@@ -194,11 +198,11 @@ describe('v2 theme browser', () => {
         font: 'Dicer Serif',
         colorset: 'custom',
         system: 'rounded',
+        labelInk: 'metal',
         materialSettings: {
           color2: '#b9d4f2',
           roughness: 25,
-          ink: 'gold',
-          inkGlow: 100,
+          hollow: false,
           glowColor: '#ffffff',
           glowIntensity: 0,
           strip: 'body',
@@ -221,6 +225,7 @@ describe('v2 theme browser', () => {
         outlineColorSelector: '#0b1f4a',
         edgeColor: '#0a1030',
         edgeColorSelector: '#0a1030',
+        labelInk: 'metal',
         materialSettings: {
           inside: 'shape',
           insideColor: '#ffd24a',
@@ -236,8 +241,7 @@ describe('v2 theme browser', () => {
           extraColor: '#ffffff',
           extraDensity: 50,
           roughness: 5,
-          ink: 'silver',
-          inkGlow: 100,
+          hollow: false,
           glowColor: '#ffffff',
           glowIntensity: 0,
           strip: 'body',
@@ -255,10 +259,9 @@ describe('v2 theme browser', () => {
     relief.global.labelRelief = false;
     expect(themeInUse(relief)).toBeNull();
     const inked = JSON.parse(JSON.stringify(saved));
-    inked.d20.labelInk = 'metal';
+    inked.d20.labelInk = 'holographic';
     expect(themeInUse(inked)).toBeNull();
     const unset = JSON.parse(JSON.stringify(saved));
-    unset.d20.labelInk = 'auto';
     unset.global.outlineWidth = 1;
     expect(themeInUse(unset)).toBe('celestial');
     const wide = JSON.parse(JSON.stringify(saved));
@@ -267,6 +270,17 @@ describe('v2 theme browser', () => {
     const extra = JSON.parse(JSON.stringify(saved));
     extra.d6 = extra.global;
     expect(themeInUse(extra)).toBeNull();
+  });
+
+  it('keeps a theme with no ink in use when DsN saves its ink as auto', () => {
+    const t = BUILTIN_THEMES.find((x) => x.id === 'against-the-grain');
+    const look = dsnAppearance(t);
+    expect('labelInk' in look.global).toBe(false);
+    const saved = JSON.parse(JSON.stringify(look));
+    saved.global.labelInk = 'auto';
+    expect(themeInUse(saved)).toBe(t.id);
+    saved.global.labelInk = 'dicer.enamel';
+    expect(themeInUse(saved)).toBeNull();
   });
 
   it('searches by name', () => {

@@ -1,8 +1,15 @@
-import { DiceMaterial, DiceSFX, DiceSystem, TabletopObject } from 'dice-so-nice/api.js';
+import {
+  DiceLabelInk,
+  DiceMaterial,
+  DiceSFX,
+  DiceSystem,
+  TabletopObject,
+} from 'dice-so-nice/api.js';
 import { registerEffects } from './effects/classes.js';
 import { createReactions, registerReactions } from './effects/reactions.js';
 import { registerLighting } from './lighting.js';
 import { registerBodies } from './materials/bodies.js';
+import { registerInks } from './materials/inks.js';
 import { registerInsideMotion, registerResin } from './materials/resin.js';
 import { registerLaunch } from './pets/launch.js';
 import { createPets, registerPets } from './pets/pets.js';
@@ -35,6 +42,11 @@ export function onDiceSoNiceReady(dice3d) {
     registerResin(dice3d, DiceMaterial);
   } catch (err) {
     console.error('dicer: cannot register the body materials', err);
+  }
+  try {
+    registerInks(dice3d, DiceLabelInk);
+  } catch (err) {
+    console.error('dicer: cannot register the number inks', err);
   }
   try {
     registerIconSystems(dice3d, DiceSystem);

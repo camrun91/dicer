@@ -92,7 +92,7 @@ describe('v2 resin, insides and jelly (DsN 5.1, 5.4)', () => {
       'DICER.Appearance.Section.glow',
       'DICER.Appearance.Edges.Strip',
     ]);
-    expect(resin.settings.filter((s) => s.type === 'html').length).toBe(2);
+    expect(resin.settings.filter((s) => s.type === 'html').length).toBe(3);
     expect(Object.keys(resin.settings.find((s) => s.id === 'inside').options)).toEqual([
       ...INSIDE_TYPES,
     ]);

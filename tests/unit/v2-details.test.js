@@ -8,8 +8,7 @@ import {
   DETAIL_DEFAULTS,
   detailUniforms,
   faceDataOf,
-  GLOW_INK,
-  INKS,
+  LABEL_ROUGHNESS,
   LIFT,
   MAX_FACES,
   setFaceUniforms,
@@ -23,6 +22,13 @@ import {
   patchResinShader,
   resinGlsl,
 } from '../../src/v2/materials/resin.js';
+import {
+  ENAMEL_GLSL,
+  ENAMEL_INK,
+  FILL_INKS,
+  labelInkOf,
+  registerInks,
+} from '../../src/v2/materials/inks.js';
 import { dsnAppearance, dsnLook } from '../../src/v2/themes/dsn-look.js';
 import {
   FONTS,
@@ -98,23 +104,48 @@ describe('v2 die faces and edges from DsN`s geometry', () => {
 });
 
 describe('v2 number inks, number glow and edge strips', () => {
-  it('has v1`s seven inks and four strip styles', () => {
-    expect(Object.keys(INKS)).toEqual([
-      'paint',
-      'gold',
-      'silver',
-      'enamel',
-      'outline',
-      'holo',
-      'glow',
-    ]);
+  it('gives v1`s inks to DsN`s inks, with enamel as Dicer`s own, and has four strip styles', () => {
+    expect(FILL_INKS).toEqual({
+      gold: 'metal',
+      silver: 'metal',
+      holo: 'holographic',
+      glow: 'glowing',
+      enamel: 'dicer.enamel',
+    });
+    expect(labelInkOf('paint')).toBe(null);
+    expect(labelInkOf('outline')).toBe(null);
+    expect(labelInkOf('toString')).toBe(null);
     expect(Object.keys(STRIPS)).toEqual(['body', 'paint', 'metal', 'glow']);
+  });
+
+  it('registers enamel as a DsN ink that only DsN draws', () => {
+    const added = [];
+    class Ink {
+      constructor(id, name, group) {
+        Object.assign(this, { id, name, group });
+      }
+      setShader(glsl) {
+        this.shader = glsl;
+        return this;
+      }
+    }
+    expect(registerInks({ addLabelInk: (ink) => added.push(ink) }, Ink)).toEqual([ENAMEL_INK]);
+    expect(added[0]).toMatchObject({
+      id: 'dicer.enamel',
+      name: 'DICER.V2.Ink.enamel',
+      group: 'Dicer',
+    });
+    expect(added[0].shader).toBe(ENAMEL_GLSL);
+    expect(ENAMEL_GLSL).toContain('void diceInk( inout DiceInk ink, in DiceInkInfo info )');
+    expect(ENAMEL_GLSL).toContain('ink.clearcoat = 1.0;');
+    expect(registerInks({}, Ink)).toEqual([]);
+    expect(registerInks({ addLabelInk: () => {} }, undefined)).toEqual([]);
   });
 
   it('leaves a die as it was with no settings: paint numbers, no glow, no strip, no lift', () => {
     const u = detailUniforms();
-    expect(u.uDcInk.toArray()).toEqual([0, 0.6, 0, 0]);
-    expect(u.uDcInkGlow).toBe(0);
+    expect('uDcInk' in u).toBe(false);
+    expect('uDcInkGlow' in u).toBe(false);
     expect(u.uDcHalo.toArray()).toEqual([0, 0, 0]);
     expect(u.uDcHollow.w).toBe(0);
     expect(u.uDcStrip.w).toBe(0);
@@ -122,13 +153,7 @@ describe('v2 number inks, number glow and edge strips', () => {
     expect(u.uDcLift.toArray()).toEqual([1, 1, 1]);
   });
 
-  it('turns the settings into the ink, the glow and the strip', () => {
-    const gold = detailUniforms({ ink: 'gold' });
-    expect(gold.uDcInk.toArray()).toEqual([1, 0.3, 0, 0]);
-    expect(detailUniforms({ ink: 'holo' }).uDcInk.w).toBe(1);
-    expect(detailUniforms({ ink: 'enamel' }).uDcInk.z).toBe(1);
-    expect(detailUniforms({ ink: 'glow', inkGlow: 50 }).uDcInkGlow).toBeCloseTo(GLOW_INK / 2);
-    expect(detailUniforms({ ink: 'gold', inkGlow: 300 }).uDcInkGlow).toBe(0);
+  it('turns the settings into the glow and the strip', () => {
     const halo = detailUniforms({ glowColor: '#ff0000', glowIntensity: 200 }).uDcHalo;
     expect(halo.toArray()).toEqual([2, 0, 0]);
     const strip = detailUniforms({
@@ -141,27 +166,26 @@ describe('v2 number inks, number glow and edge strips', () => {
     expect(strip.uDcStripPBR.z).toBe(1);
     expect(strip.uDcStripWidth).toBeCloseTo(STRIP_WIDTH_MAX * 0.4);
     expect(detailUniforms({ strip: 'metal' }).uDcStripPBR.toArray()).toEqual([1, 0.25, 0]);
-    expect(
-      detailUniforms({ ink: 'nope', strip: 'nope', glowColor: 'red' }).uDcInk.toArray(),
-    ).toEqual([0, 0.6, 0, 0]);
+    const odd = detailUniforms({ strip: 'nope', glowColor: 'red', glowIntensity: 100 });
+    expect(odd.uDcStrip.w).toBe(0);
+    expect(odd.uDcHalo.toArray()).toEqual([1, 1, 1]);
   });
 
   it('hollows outline numbers by the colour DsN painted them in', () => {
-    const u = detailUniforms({ ink: 'outline' }, '#ffffff');
+    const u = detailUniforms({ hollow: true }, '#ffffff');
     expect(u.uDcHollow.toArray()).toEqual([1, 1, 1, 1]);
-    expect(detailUniforms({ ink: 'outline' }).uDcHollow.w).toBe(0);
-    expect(detailUniforms({ ink: 'gold' }, '#ffffff').uDcHollow.w).toBe(0);
+    expect(detailUniforms({ hollow: true }).uDcHollow.w).toBe(0);
+    expect(detailUniforms({ hollow: false }, '#ffffff').uDcHollow.w).toBe(0);
+    expect(detailUniforms({ hollow: 'yes' }, '#ffffff').uDcHollow.w).toBe(0);
     const mat = new THREE.MeshPhysicalMaterial();
-    applyDetailSettings(mat, { ink: 'outline' }, { foreground: '#ff0000' });
+    applyDetailSettings(mat, { hollow: true }, { foreground: '#ff0000' });
     expect(mat.userData.uniforms.uDcHollow.value.toArray()).toEqual([1, 0, 0, 1]);
   });
 
-  it('gives enamel its gloss on a body with no clearcoat', () => {
+  it('leaves the clearcoat of a body to DsN`s inks', () => {
     const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 0 });
-    applyDetailSettings(mat, { ink: 'gold' });
-    expect(mat.clearcoat).toBe(0);
     applyDetailSettings(mat, { ink: 'enamel' });
-    expect(mat.clearcoat).toBeGreaterThan(0);
+    expect(mat.clearcoat).toBe(0);
   });
 
   it('lifts gem, wood and metal for DsN`s tone mapping, and no other body', () => {
@@ -184,9 +208,13 @@ describe('v2 number inks, number glow and edge strips', () => {
       for (const name of Object.keys(detailUniforms()))
         expect(material._uniforms.has(name), name).toBe(true);
     }
-    const ink = createBodyMaterial(DiceMaterial, 'opaque').settings.find((s) => s.id === 'ink');
-    expect(Object.keys(ink.options)).toEqual(Object.keys(INKS));
-    expect(ink.options.holo).toBe('DICER.Appearance.Fill.holo');
+    const settings = createBodyMaterial(DiceMaterial, 'opaque').settings;
+    expect(settings.find((s) => s.id === 'ink')).toBeUndefined();
+    expect(settings.find((s) => s.id === 'inkGlow')).toBeUndefined();
+    expect(settings.find((s) => s.id === 'hollow')).toMatchObject({
+      name: 'DICER.V2.Material.Hollow',
+      defaultValue: false,
+    });
   });
 
   it('splices the face data, inks and strips into body and resin shaders', () => {
@@ -197,10 +225,14 @@ describe('v2 number inks, number glow and edge strips', () => {
       expect(f).toContain('#define vEdgeDist dcEdgeV');
       expect(f).toContain('#define vFaceId dcFaceV');
       expect(f.indexOf('dcFaceInfo( vLocalPos );')).toBeLessThan(f.indexOf('float dcMask = 0.0;'));
-      expect(f).toContain('metalnessFactor = mix( metalnessFactor, uDcInk.x, dcMask );');
+      expect(f).toContain('metalnessFactor *= 1.0 - dcMask;');
+      expect(f).toContain(
+        `roughnessFactor = mix( roughnessFactor, ${LABEL_ROUGHNESS.toFixed(2)}, dcMask );`,
+      );
+      expect(f).not.toContain('uDcInk');
+      expect(f).not.toContain('dcHolo');
       expect(f).toContain('roughnessFactor = mix( roughnessFactor, uDcStripPBR.y, dcEdge );');
       expect(f).toContain('uDcStrip.rgb * dcEdge * uDcStripPBR.z');
-      expect(f).toContain('material.clearcoat = max( material.clearcoat, uDcInk.z * dcMask );');
       expect(f).not.toContain('#define vEdgeDist 1.0');
     }
     expect(resin).toContain('vec3 dcEdgeLit = totalDiffuse;');
@@ -268,23 +300,29 @@ describe('v2 themes carry their numbers, edges and fonts to DsN', () => {
 
   it('carries the ink, the number glow and the edge strip of a theme', () => {
     const edge = dsnLook(theme('edgelight').appearance);
+    expect(edge.labelInk).toBe('glowing');
+    expect('ink' in edge.materialSettings).toBe(false);
+    expect('inkGlow' in edge.materialSettings).toBe(false);
     expect(edge.materialSettings).toMatchObject({
-      ink: 'glow',
-      inkGlow: 100,
       glowColor: '#ffffff',
       strip: 'glow',
       stripColor: '#ffffff',
       stripStrength: 100,
       stripWidth: 40,
     });
-    expect(dsnLook(theme('gold-polished').appearance).materialSettings.ink).toBe('enamel');
-    expect(dsnLook(theme('rare-shiny').appearance).materialSettings.ink).toBe('holo');
+    expect(dsnLook(theme('gold-polished').appearance).labelInk).toBe('dicer.enamel');
+    expect(dsnLook(theme('rare-shiny').appearance).labelInk).toBe('holographic');
+    const a = theme('gold-polished').appearance;
+    expect('labelInk' in dsnLook({ ...a, numbers: { ...a.numbers, fill: 'paint' } })).toBe(false);
+    expect(dsnLook({ ...a, numbers: { ...a.numbers, fill: 'silver' } }).labelInk).toBe('metal');
     expect('strip' in dsnLook(theme('gold-polished').appearance).materialSettings).toBe(false);
   });
 
   it('draws outline numbers as DsN`s label outline around numbers in the body colour', () => {
     const look = dsnLook(theme('against-the-grain').appearance);
-    expect(look.materialSettings.ink).toBe('outline');
+    expect(look.materialSettings.hollow).toBe(true);
+    expect('labelInk' in look).toBe(false);
+    expect('hollow' in dsnLook(theme('gold-polished').appearance).materialSettings).toBe(false);
     expect(look.labelColor).toBe(theme('against-the-grain').appearance.body.color);
     expect(look.outlineColor).toMatch(/^#[0-9a-f]{6}$/);
     expect(dsnLook(theme('gold-polished').appearance).outlineColor).toBe('none');
@@ -416,7 +454,6 @@ describe('v2 material settings: DsN`s own dialog, groups and showIf', () => {
       sand: { inside: 'liquid' },
       extraColor: { extra: ['foil', 'glitter', 'sand', 'bubbles'] },
       extraDensity: { extra: ['foil', 'glitter', 'sand', 'bubbles'] },
-      inkGlow: { ink: 'glow' },
       stripColor: styled,
       stripStrength: styled,
       stripWidth: styled,
